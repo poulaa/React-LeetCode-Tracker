@@ -1,43 +1,30 @@
-📘 LeetCode Tracker – Full-Stack MERN App
-Role: Full-Stack Web Developer 💻
+# 📘 LeetCode Tracker – Performance Dashboard
 
-As the sole full-stack developer, I designed and built a LeetCode-style progress tracker that lets users sign in with Google, mark problems as solved, and visualize their progress.
+**Role:** Frontend Engineer  
+**Project Overview:** A specialized data visualization platform designed to help developers track, analyze, and visualize their algorithmic progress. Built with a focus on high-performance state management and dynamic UI rendering.
 
-🔧 Responsibilities
-Built complete MERN stack architecture (frontend + backend)
+## 🚀 Frontend Architecture (Core Focus)
+The interface is engineered for a seamless user experience, prioritizing data clarity and responsive performance.
 
-Integrated secure Google OAuth authentication with Passport.js
+* **Framework:** React (Component-based UI architecture)
+* **Data Visualization:** **Recharts** (Custom-tuned charts for visualizing solved problem distributions)
+* **State & Logic:** Utilized **React Hooks** for efficient lifecycle management and data synchronization.
+* **Styling:** Responsive layout built with **Bootstrap** and custom CSS to ensure usability across all devices.
+* **API Integration:** Managed complex data fetching and error handling via **Axios**.
 
-Designed MongoDB schemas for user and problem tracking
+## 🛠️ Supporting Infrastructure
+* **Backend:** Node.js & Express.js (RESTful API development)
+* **Database:** MongoDB (Schema design for user-specific problem tracking)
+* **Authentication:** Secure Google OAuth integration using **Passport.js**
+* **Session Management:** Persistent login states via connect-mongo and session-based storage.
 
-Developed RESTful APIs for saving and loading data
+## 💡 Key Engineering Challenges
+* **Dynamic Data Rendering:** Optimized re-rendering logic to ensure that charts update instantly as users mark problems as "Solved."
+* **Complex UI Layouts:** Engineered a dashboard that maintains visual hierarchy while displaying multiple data streams (charts, tables, and statistics).
+* **Secure Data Flow:** Implemented client-side logic to handle secure session persistence and protected route access.
 
-Managed user sessions and ensured persistent login state
-
-Used Git and GitHub for full version control
-
-🛠️ Tech Stack
-🟩 Backend (/server)
-Technology	Purpose
-Node.js	JavaScript runtime for backend
-Express.js	Routing and API logic
-MongoDB	Local database for user/problem data
-Mongoose	Schema and data modeling
-Passport.js	Google OAuth authentication
-connect-mongo	Stores session data in MongoDB
-
-🟦 Frontend (/client)
-Technology	Purpose
-React	Component-based UI and state management
-Bootstrap	Responsive and styled UI
-Axios	HTTP requests to backend
-Recharts	Visualizes solved problems (e.g. pie chart)
-
-✅ Features
-Google sign-in with session support
-
-Track solved coding problems
-
-Visual progress overview
-
-User data saved to MongoDB
+## 📂 How to Run
+1. Clone the repository.
+2. Run `npm install` in both the `/client` and `/server` directories.
+3. Add your `.env` variables (Google Client IDs).
+4. Run `npm start`.
