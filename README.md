@@ -1,6 +1,5 @@
 # 📘 LeetCode Tracker – Performance Dashboard
 
-**Role:** Frontend Engineer  
 **Project Overview:** A specialized data visualization platform designed to help developers track, analyze, and visualize their algorithmic progress. Built with a focus on high-performance state management and dynamic UI rendering.
 
 ## 🚀 Frontend Architecture (Core Focus)
