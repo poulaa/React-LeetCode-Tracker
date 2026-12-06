@@ -1,6 +1,8 @@
+
 import { useState, useEffect, useRef } from 'react';
 import problems from './data/problems.js';
 import 'bootstrap/dist/css/bootstrap.min.css';
+
 import {
   PieChart,
   Pie,
@@ -10,16 +12,21 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
+// API URL: localhost during development, Render in production.
+const API_URL =
+  process.env.REACT_APP_API_URL || '';
+
 function App() {
   const [solved, setSolved] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [user, setUser] = useState(null);
   const [showMenu, setShowMenu] = useState(false);
   const [leaderboard, setLeaderboard] = useState([]);
-  const menuRef = useRef();
+  const menuRef = useRef(null);
 
+  // Get the currently logged-in user.
   useEffect(() => {
-    fetch('http://localhost:5000/api/user/me', {
+    fetch(`${API_URL}/api/user/me`, {
       credentials: 'include',
     })
       .then((res) => res.json())
@@ -32,23 +39,30 @@ function App() {
       .catch(console.error);
   }, []);
 
+  // Close profile menu when clicking outside.
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowMenu(false);
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
+  // Get leaderboard data.
   useEffect(() => {
-    fetch('http://localhost:5000/api/user/leaderboard')
+    fetch(`${API_URL}/api/user/leaderboard`)
       .then((res) => res.json())
       .then(setLeaderboard)
       .catch(console.error);
   }, [user]);
 
+  // Toggle a problem between solved and unsolved.
   const toggleSolved = (index) => {
     const updated = solved.includes(index)
       ? solved.filter((i) => i !== index)
@@ -57,15 +71,18 @@ function App() {
     setSolved(updated);
 
     if (user) {
-      fetch('http://localhost:5000/api/user/update-solved', {
+      fetch(`${API_URL}/api/user/update-solved`, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ solved: updated }),
-      });
+      }).catch(console.error);
     }
   };
 
+  // Prepare chart data.
   const chartData = [
     { name: 'Solved', value: solved.length },
     { name: 'Unsolved', value: problems.length - solved.length },
@@ -77,6 +94,7 @@ function App() {
     <div className="container py-4">
       <h1 className="mb-4">🧠 LeetCode 150 Tracker</h1>
 
+      {/* User profile and authentication */}
       <div className="mb-4 text-end" ref={menuRef}>
         {user ? (
           <div className="position-relative d-inline-block">
@@ -92,15 +110,17 @@ function App() {
                 width="32"
                 height="32"
               />
+
               <span>{user.name}</span>
             </div>
+
             {showMenu && (
               <div className="position-absolute end-0 mt-2 bg-white border rounded shadow p-2 z-3">
                 <button
                   className="btn btn-outline-danger btn-sm w-100"
-                  onClick={() =>
-                    (window.location.href = 'http://localhost:5000/api/user/logout')
-                  }
+                  onClick={() => {
+                    window.location.href = `${API_URL}/api/user/logout`;
+                  }}
                 >
                   Logout
                 </button>
@@ -109,7 +129,7 @@ function App() {
           </div>
         ) : (
           <a
-            href="http://localhost:5000/api/user/auth/google"
+            href={`${API_URL}/api/user/auth/google`}
             className="btn btn-outline-dark"
           >
             <img
@@ -119,13 +139,16 @@ function App() {
               height="20"
               className="me-2"
             />
+
             Sign in with Google
           </a>
         )}
       </div>
 
+      {/* Progress chart */}
       <div className="mb-5">
         <h5>📊 Progress Overview</h5>
+
         <ResponsiveContainer width="100%" height={250}>
           <PieChart>
             <Pie
@@ -140,18 +163,25 @@ function App() {
               <Cell fill={chartColors[0]} />
               <Cell fill={chartColors[1]} />
             </Pie>
+
             <Tooltip />
             <Legend />
           </PieChart>
         </ResponsiveContainer>
       </div>
 
+      {/* Leaderboard */}
       <div className="mb-4">
         <h5>🏆 Leaderboard</h5>
+
         <ul className="list-group">
           {leaderboard.map((u, i) => (
-            <li key={i} className="list-group-item d-flex align-items-center gap-3">
+            <li
+              key={i}
+              className="list-group-item d-flex align-items-center gap-3"
+            >
               <span style={{ width: 20 }}>{i + 1}.</span>
+
               <img
                 src={u.photo || 'https://via.placeholder.com/32'}
                 alt={u.name}
@@ -159,7 +189,9 @@ function App() {
                 width="32"
                 height="32"
               />
+
               <strong>{u.name}</strong>
+
               <span className="ms-auto badge bg-success">
                 ✅ {u.solvedCount}
               </span>
@@ -168,6 +200,7 @@ function App() {
         </ul>
       </div>
 
+      {/* Search problems */}
       <input
         className="form-control mb-4"
         placeholder="Search problems..."
@@ -175,9 +208,12 @@ function App() {
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
+      {/* Problem list */}
       <ul className="list-group">
         {problems
-          .filter((p) => p.name.toLowerCase().includes(searchTerm.toLowerCase()))
+          .filter((p) =>
+            p.name.toLowerCase().includes(searchTerm.toLowerCase())
+          )
           .map((problem, index) => (
             <li key={index} className="list-group-item">
               <div className="form-check">
@@ -188,8 +224,14 @@ function App() {
                   onChange={() => toggleSolved(index)}
                   id={`p-${index}`}
                 />
-                <label htmlFor={`p-${index}`} className="form-check-label">
-                  <strong>{problem.name}</strong> <br />
+
+                <label
+                  htmlFor={`p-${index}`}
+                  className="form-check-label"
+                >
+                  <strong>{problem.name}</strong>
+                  <br />
+
                   <small className="text-muted">
                     {problem.category} · {problem.difficulty}
                   </small>
@@ -199,6 +241,7 @@ function App() {
           ))}
       </ul>
 
+      {/* Total progress */}
       <div className="mt-4 text-muted">
         ✅ Solved {solved.length} / {problems.length}
       </div>

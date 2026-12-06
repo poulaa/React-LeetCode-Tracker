@@ -1,43 +1,55 @@
+
 import express from 'express';
 import passport from 'passport';
 import User from '../models/User.js';
 
 const router = express.Router();
 
-// 🔐 Start Google OAuth login
-router.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+// Get the frontend URL dynamically.
+// Local development uses localhost; production uses Vercel.
+const getClientUrl = () =>
+  process.env.CLIENT_URL || 'http://localhost:3000';
 
-// 🔄 Google OAuth callback
+// Start Google OAuth login.
 router.get(
-  '/auth/google/callback',
-  passport.authenticate('google', {
-    successRedirect: 'http://localhost:3000',
-    failureRedirect: '/api/user/login/failed',
-  })
+  '/auth/google',
+  passport.authenticate('google', { scope: ['profile', 'email'] })
 );
 
-// 🚪 Logout route
-router.get('/logout', (req, res) => {
-  req.logout(() => {
-    res.redirect('http://localhost:3000');
+// Google OAuth callback.
+router.get('/auth/google/callback', (req, res, next) => {
+  passport.authenticate('google', {
+    successRedirect: getClientUrl(),
+    failureRedirect: '/api/user/login/failed',
+  })(req, res, next);
+});
+
+// Logout.
+router.get('/logout', (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    res.redirect(getClientUrl());
   });
 });
 
-// 🧠 Return current logged-in user
+// Return current logged-in user.
 router.get('/me', (req, res) => {
   if (req.user) {
-    res.json(req.user);
-  } else {
-    res.status(401).json({ message: 'Not logged in' });
+    return res.json(req.user);
   }
+
+  res.status(401).json({ message: 'Not logged in' });
 });
 
-// 🚫 Failed login
+// Login failure.
 router.get('/login/failed', (req, res) => {
   res.status(401).json({ message: 'Login failed' });
 });
 
-// ✅ Save solved problems to DB (POST)
+// Save solved problems to MongoDB.
 router.post('/update-solved', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({ message: 'Not authenticated' });
@@ -45,7 +57,9 @@ router.post('/update-solved', async (req, res) => {
 
   try {
     const { solved } = req.body;
+
     await User.findByIdAndUpdate(req.user._id, { solved });
+
     res.json({ message: 'Progress saved' });
   } catch (err) {
     console.error('Error saving progress:', err);
@@ -53,7 +67,7 @@ router.post('/update-solved', async (req, res) => {
   }
 });
 
-// 🏆 Leaderboard route (GET)
+// Leaderboard.
 router.get('/leaderboard', async (req, res) => {
   try {
     const users = await User.find({})

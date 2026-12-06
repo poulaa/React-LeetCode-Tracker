@@ -1,15 +1,20 @@
 import dotenv from 'dotenv';
 dotenv.config();
+
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import User from '../models/User.js';
+
+const callbackURL =
+  process.env.GOOGLE_CALLBACK_URL ||
+  'http://localhost:5000/api/user/auth/google/callback';
 
 passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: 'http://localhost:5000/api/user/auth/google/callback',
+      callbackURL,
     },
     async (accessToken, refreshToken, profile, done) => {
       try {
@@ -19,7 +24,7 @@ passport.use(
           user = await User.create({
             googleId: profile.id,
             name: profile.displayName,
-            photo: profile.photos?.[0]?.value || '',  // ✅ Save Google profile photo
+            photo: profile.photos?.[0]?.value || '',
             solved: [],
           });
         }
@@ -32,13 +37,15 @@ passport.use(
   )
 );
 
-// Save user to session
 passport.serializeUser((user, done) => {
   done(null, user.id);
 });
 
-// Get user from session
 passport.deserializeUser(async (id, done) => {
-  const user = await User.findById(id);
-  done(null, user);
+  try {
+    const user = await User.findById(id);
+    done(null, user);
+  } catch (err) {
+    done(err);
+  }
 });
